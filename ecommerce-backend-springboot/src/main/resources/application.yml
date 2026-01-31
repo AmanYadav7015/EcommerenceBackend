@@ -5,10 +5,23 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/ecommerce_db}
+
   servlet:
     multipart:
       max-file-size: 5MB
       max-request-size: 5MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: 7799amanyadav7799@gmail.com
+    password: jeopesyunmjpnlaj
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 app:
   jwt:

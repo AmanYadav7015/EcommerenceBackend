@@ -4,9 +4,11 @@ import com.prithviraj.ecommerce.dto.CheckoutRequest;
 import com.prithviraj.ecommerce.exception.BadRequestException;
 import com.prithviraj.ecommerce.exception.NotFoundException;
 import com.prithviraj.ecommerce.model.*;
+import com.prithviraj.ecommerce.model.*;
 import com.prithviraj.ecommerce.repository.CartRepository;
 import com.prithviraj.ecommerce.repository.OrderRepository;
 import com.prithviraj.ecommerce.repository.ProductRepository;
+import com.prithviraj.ecommerce.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +23,8 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final EmailService emailService;
+    private final UserRepository userRepository;
 
     public Order checkout(String userId, CheckoutRequest req) {
         Cart cart = cartRepository.findByUserId(userId)
@@ -66,7 +70,24 @@ public class OrderService {
         cart.getItems().clear();
         cartRepository.save(cart);
 
-        return orderRepository.save(order);
+// Save order first
+        Order savedOrder = orderRepository.save(order);
+
+// Fetch user
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+// Send confirmation email
+        emailService.sendEmail(
+                user.getEmail(),
+                "Order Confirmed ✅",
+                "Hi " + user.getUsername() +
+                        ",\n\nYour order is placed successfully." +
+                        "\nOrder ID: " + savedOrder.getId() +
+                        "\nTotal Amount: " + savedOrder.getTotalAmount()
+        );
+
+        return savedOrder;
     }
 
     public List<Order> myOrders(String userId) {

@@ -16,21 +16,34 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     public User register(RegisterRequest req) {
         if (userRepository.existsByUsername(req.getUsername())) {
             throw new BadRequestException("Username already exists");
         }
 
-        String role = (req.getRole() == null || req.getRole().isBlank()) ? "ROLE_USER" : req.getRole();
+        String role = (req.getRole() == null || req.getRole().isBlank())
+                ? "ROLE_USER"
+                : req.getRole();
 
         User user = User.builder()
                 .username(req.getUsername())
+                .email(req.getEmail())
                 .password(passwordEncoder.encode(req.getPassword()))
                 .role(role)
                 .createdAt(Instant.now())
                 .build();
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        emailService.sendEmail(
+                savedUser.getEmail(),
+                "Welcome to Ecommerce 🎉",
+                "Hi " + savedUser.getUsername() +
+                        ",\n\nYour account has been created successfully."
+        );
+
+        return savedUser;
     }
 }

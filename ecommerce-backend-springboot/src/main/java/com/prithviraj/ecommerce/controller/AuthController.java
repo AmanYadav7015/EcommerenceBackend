@@ -1,6 +1,8 @@
 package com.prithviraj.ecommerce.controller;
 
-import com.prithviraj.ecommerce.dto.*;
+import com.prithviraj.ecommerce.dto.AuthResponse;
+import com.prithviraj.ecommerce.dto.LoginRequest;
+import com.prithviraj.ecommerce.dto.RegisterRequest;
 import com.prithviraj.ecommerce.security.JwtUtil;
 import com.prithviraj.ecommerce.service.UserService;
 import jakarta.validation.Valid;

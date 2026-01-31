@@ -19,6 +19,6 @@ public class User {
     private String username;
     private String password;
     private String role; // ROLE_USER / ROLE_ADMIN
-
+    private String email;
     private Instant createdAt;
 }
